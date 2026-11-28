@@ -30,8 +30,6 @@ out
 node_modules/
 
 # Package manager files
-# npm
-package-lock.json
 # Yarn
 yarn.lock
 # pnpm

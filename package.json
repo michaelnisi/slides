@@ -4,12 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "rm -rf dist && marp --input-dir decks --output dist && node scripts/index.mjs",
+    "dev": "marp --server decks"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.15.1",
   "devDependencies": {
     "@marp-team/marp-cli": "^4.2.3"
   }
