@@ -15,6 +15,15 @@ for building UI
 
 ---
 
+# Outline
+
+1. SwiftUI View
+2. PreviewProvider
+3. Previews
+4. The #Preview macro
+
+---
+
 # SwiftUI View
 
 ```swift
@@ -59,3 +68,10 @@ The Swift preview macro is a snippet of code that makes and configures your view
     GreetingView(name: "Taylor")
 }
 ```
+
+---
+
+# Sources
+
+- [Previews in Xcode](https://developer.apple.com/documentation/swiftui/previews-in-xcode)
+- [PreviewProvider](https://developer.apple.com/documentation/swiftui/previewprovider)

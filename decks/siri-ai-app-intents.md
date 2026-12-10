@@ -20,6 +20,17 @@ December 2026
 
 ---
 
+# Outline
+
+1. Where we are
+2. Two ways in: schemas and tool intents
+3. Content: making it findable
+4. Context: onscreen and habits
+5. Skills
+6. Metadata, testing and a checklist
+
+---
+
 # Where we are
 
 - **June 8, WWDC26**: Siri AI announced: personal context, onscreen awareness, actions across apps
