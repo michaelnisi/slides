@@ -1,0 +1,267 @@
+---
+title: Getting Ready for Siri AI
+theme: gaia
+_class: lead
+backgroundColor: #f0f0f0
+paginate: true
+style: |
+  section { font-size: 28px; }
+  section.lead { font-size: 32px; }
+  pre { font-size: 24px; }
+  footer { font-size: 16px; }
+---
+
+# **Getting Ready for Siri AI**
+
+[App Intents](https://developer.apple.com/documentation/appintents) 
+as the way into the new Siri
+
+December 2026
+
+---
+
+# Where we are
+
+- **June 8, WWDC26**: Siri AI announced: personal context, onscreen awareness, actions across apps
+- **November 3**: Developer Preview with the iOS 27.3 betas: *any* App Intent, *any* indexed entity
+- **Spring**: App Store submission opens, terms and usage policies to follow
+- Your App Intents code *is* the integration
+
+---
+
+# Requirements
+
+- iOS, iPadOS, macOS or visionOS **27.3** or later
+- Apple Intelligence device, set to a supported language
+- English, French, Japanese, Korean, Portuguese, Spanish, more to come
+- **Not available in the EU** on iOS, iPadOS and watchOS
+
+---
+
+<!-- _class: lead -->
+
+# Two ways in
+
+**App schemas**: shipping today 
+**Tool intents**: Developer Preview
+
+---
+
+# App schemas
+
+Fixed templates Siri knows how to drive
+
+```swift
+@AppIntent(schema: .calendar.createEvent)
+struct CreateEventIntent {
+    var title: String
+    var startDate: Date
+    // … the rest of the schema's shape
+
+    func perform() async throws -> some ReturnsValue<EventEntity> {
+        // …
+    }
+}
+```
+
+`@AssistantIntent` and friends are deprecated, use `@App*`
+
+---
+
+# Schema domains
+
+- **Reach Siri**: audio, calendar *(new in 27)*, camera, clock, files, mail, maps, messages, notes, phone, photos, reminders, system
+- **Shortcuts only**: books, browser, journal, presentation, reader, spreadsheet, whiteboard, word processor
+- mail, clock and messages are **all-or-nothing**
+- No finance schema
+
+---
+
+# Tool intents
+
+Any custom intent becomes a tool for Siri
+
+```swift
+@AppIntent(.tool)
+struct TrackDeliveryIntent {
+    // …
+}
+
+@AppIntent(.tool, schema: .journal.createEntry)
+struct CreateEntryIntent {
+    // …
+}
+```
+
+---
+
+# The catch
+
+- Only in **Xcode development builds** and **internal TestFlight**
+- App Store and external TestFlight builds ignore it, schemas only
+- Any tool intent makes your **App Shortcuts unavailable to Siri**
+- Spotlight and the Action button still use them
+
+---
+
+<!-- _class: lead -->
+
+# Content
+
+Siri can only use what it can find
+
+---
+
+# Spotlight
+
+- Conform entities to `IndexedEntity`
+- Map properties with `indexingKey:` on `@Property`, `@ComputedProperty`, `@DeferredProperty`
+- Index into a **named** index, the default one is for prototyping
+
+```swift
+try await CSSearchableIndex(name: "events").indexAppEntities(events)
+```
+
+- `IndexedEntityQuery` (iOS 27): the system asks you to reindex
+
+---
+
+# Entities
+
+- An `OpenIntent` for every entity type
+- `id` must be stable across launches and devices
+- `@AppEntity(.generable)` + `TransientAppEntity`: Siri fills it in from the request
+- `Transferable` for entities passed between apps
+
+---
+
+<!-- _class: lead -->
+
+# Context
+
+"Add **this** to my list"
+
+---
+
+# Onscreen entities
+
+```swift
+.userActivity("com.example.cometcal.viewEvent") { activity in
+    activity.appEntityIdentifier = EntityIdentifier(
+        for: EventEntity.self,
+        identifier: event.id
+    )
+}
+```
+
+- `NSUserActivity` (iOS 18.2), SwiftUI `.appEntityIdentifier` (iOS 18.4)
+- Lists: annotate each row, so "the second one" works
+
+---
+
+# Habits and media
+
+- **Donate** an intent whenever the person does the action in your app
+- `RelevantEntities` (iOS 27) is **media only**: now playing, workouts
+
+---
+
+<!-- _class: lead -->
+
+# Skills
+
+Teaching Siri flows with several steps
+
+---
+
+# Skills bundle
+
+```
+Skills.skillsbundle/
+└── Skills/
+    └── reorder-last-meal/
+        └── SKILL.md
+```
+
+- File › New › File from Template › **Skills Bundle**
+- One bundle per target
+- Based on the [agentskills.io](https://agentskills.io/specification) format, a subset
+
+---
+
+# SKILL.md
+
+```markdown
+---
+name: reorder-last-meal
+description: Reorder a previous meal, adjusting items and delivery time.
+---
+
+Find the order first, then ask about changes before placing it.
+```
+
+- `description`: one line, ≤ 1024 characters, decides if the skill applies
+- Body: ≤ 10,000 characters, read only after a match
+- Guidance, **not** a script: Siri doesn't run the tools in order
+
+---
+
+# Metadata is a prompt
+
+A language model reads your titles and descriptions
+
+```swift
+@Parameter(
+    title: "Quantity",
+    description: LocalizedStringResource("How many to add"),
+    default: 1
+)
+var quantity: Int
+```
+
+- `visibility: .internal` hides what Siri shouldn't see
+- `authenticationPolicy` protects sensitive entities and results
+
+---
+
+# Testing
+
+- **AppIntentsTesting** (iOS 27): runs intents against the installed app
+- **Siri Evaluations** (27.3): scripted multi-turn conversations
+  - Expect `Calls`, `Finds`, `Loads`, `OnScreen`, `SiriResponse`
+  - Xcode reports what Siri said and did per turn
+  - Answers vary, so run each set more than once
+- **Siri Integration Advisor** in Xcode
+- Skills: test on device, not in the Simulator
+
+---
+
+# Also new in 26 and 27
+
+- `supportedModes` replaces `openAppWhenRun`
+- `requestChoice`: pick from a few options mid-action
+- `SnippetIntent`: interactive result cards
+- `UndoableIntent`
+- `EntityCollection` for large entity sets
+
+---
+
+# Checklist
+
+1. Map 3–5 core actions onto schema domains
+2. `IndexedEntity` with stable IDs, `OpenIntent`, good descriptions
+3. Annotate onscreen entities, donate repeated actions
+4. `.tool` for the rest, weigh losing App Shortcuts in Siri
+5. A skill or two for flows with several steps
+6. Siri Evaluations on a 27.3 device before spring
+
+---
+
+# Sources
+
+- [Apple Newsroom, WWDC26](https://www.apple.com/newsroom/2026/06/apple-unveils-next-generation-of-apple-intelligence-siri-ai-and-more/)
+- [Apple Intelligence Group Lab](https://developer.apple.com/videos/play/wwdc2026/8011/)
+- [Siri AI is now open to all developers](https://developer.apple.com/news/?id=gdk2umrf)
+- [Siri AI Developer Preview](https://developer.apple.com/documentation/appintents/siri-ai-developer-preview)
+
+Developer Preview APIs may change
