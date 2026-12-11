@@ -17,7 +17,7 @@ The building blocks behind every intent
 
 ---
 
-# Outline
+# App Intents Core Types
 
 - `AppSchema`: Apple's fixed shapes Siri understands
 - `AppIntent`: an action
