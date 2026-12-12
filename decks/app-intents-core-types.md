@@ -50,6 +50,27 @@ enum EventStatus: String { … }
 
 ---
 
+# AppSchema Examples
+
+```swift
+@AppIntent(schema: .journal.createEntry)
+struct CreateEntryIntent { … }
+
+@AppIntent(schema: .mail.sendDraft)
+struct SendDraftIntent { … }
+
+@AppIntent(schema: .photos.openAsset)
+struct OpenAssetIntent { … }
+
+@AppEntity(schema: .files.file)
+struct FileEntity { … }
+```
+
+- One domain per app area: journal, mail, photos, files
+- Each schema fixes the names and types it requires
+
+---
+
 # AppIntent
 
 ```swift
