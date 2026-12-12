@@ -67,7 +67,7 @@ struct FileEntity { … }
 ```
 
 - One domain per app area: journal, mail, photos, files
-- Each schema fixes the names and types it requires
+- Each schema prescribes the names and types it requires
 
 ---
 
