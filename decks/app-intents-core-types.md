@@ -26,7 +26,7 @@ The building blocks behind every intent
 - `EntityQuery`: finding entities
 - `AppEnum`: fixed choices
 - `IntentResult`: the outcome
-- `AppShortcutsProvider`: zero setup
+- `AppShortcutsProvider`: turns intents into App Shortcuts
 
 ---
 
@@ -84,7 +84,61 @@ struct AddToListIntent: AppIntent {
 }
 ```
 
-Run by Siri, Shortcuts, Spotlight, widgets and the Action button
+- Your functionality goes in `perform()`, which the system calls
+- Run by Siri, Shortcuts, Spotlight, widgets and the Action button
+
+---
+
+# Errors
+
+```swift
+enum ListError: Error, CustomLocalizedStringResourceConvertible {
+    case full
+    var localizedStringResource: LocalizedStringResource { "List is full" }
+}
+
+func perform() async throws -> some IntentResult {
+    guard list.hasRoom else { throw ListError.full }
+    …
+}
+```
+
+- Your message is shown; a plain `Error` becomes a generic failure
+- Common failures: throw a prebuilt `AppIntentError`
+- With `needsValueError` you can stop and ask the user for a missing value
+
+---
+
+# Missing Values
+
+```swift
+func perform() async throws -> some IntentResult {
+    guard let item else {
+        throw $item.needsValueError("Which item?")
+    }
+    try await list.add(item)
+    return .result()
+}
+```
+
+- The system asks, then calls `perform()` again from the top
+- Nothing is undone: ask first, do irreversible work last
+- `requestValue` asks and returns the value, without a restart
+
+---
+
+# requestValue
+
+```swift
+func perform() async throws -> some IntentResult {
+    let item = try await $item.requestValue("Which item?")
+    try await list.add(item)
+    return .result()
+}
+```
+
+- The system asks, `perform()` waits for the answer
+- Returns the value and carries on, nothing runs twice
 
 ---
 
@@ -100,6 +154,7 @@ var priority: Priority
 
 - Basic types, `AppEnum` or `AppEntity`
 - Missing values: the system asks or suggests
+- `title` labels the parameter in Shortcuts
 
 ---
 
@@ -193,3 +248,4 @@ Works as soon as the app is installed
 
 - [App Intents](https://developer.apple.com/documentation/appintents)
 - [App schema domains](https://developer.apple.com/documentation/appintents/app-schema-domains)
+- [AppIntentError](https://developer.apple.com/documentation/appintents/appintenterror)
