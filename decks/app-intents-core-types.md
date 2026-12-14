@@ -19,7 +19,7 @@ The building blocks behind every intent
 
 # App Intents Core Types
 
-- `AppSchema`: Apple's fixed shapes Siri understands
+- `AppSchema`: system-defined schemas, grouped by domain
 - `AppIntent`: an action
 - `@Parameter`: an input
 - `AppEntity`: your content
@@ -52,22 +52,19 @@ enum EventStatus: String { … }
 
 # AppSchema Examples
 
+Declare well-known actions and content with system-defined schemas
+
 ```swift
-@AppIntent(schema: .journal.createEntry)
-struct CreateEntryIntent { … }
-
-@AppIntent(schema: .mail.sendDraft)
-struct SendDraftIntent { … }
-
 @AppIntent(schema: .photos.openAsset)
-struct OpenAssetIntent { … }
+struct OpenPhotoIntent { … }
 
-@AppEntity(schema: .files.file)
-struct FileEntity { … }
+@AppEntity(schema: .photos.asset)
+struct PhotoEntity { … }
 ```
 
-- One domain per app area: journal, mail, photos, files
-- Each schema prescribes the names and types it requires
+- Domains group schemas by kind of app: `.mail`, `.photos`, `.reminders`, …
+- Primary domains reach Siri AI
+- Shortcuts-specific domains are not discoverable by Siri AI
 
 ---
 
