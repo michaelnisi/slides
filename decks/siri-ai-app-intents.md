@@ -81,9 +81,9 @@ struct CreateEventIntent {
 
 # Schema domains
 
-- **Reach Siri**: audio, calendar *(new in 27)*, camera, clock, files, mail, maps, messages, notes, phone, photos, reminders, system
-- **Shortcuts only**: books, browser, journal, presentation, reader, spreadsheet, whiteboard, word processor
-- mail, clock and messages are **all-or-nothing**
+- **Reach Siri**: audio, calendar *(new in 27)*, camera, clock, mail, maps, messages, notes, phone, photos, reminders, system, video
+- **Shortcuts only**: books, browser, files, journal, presentation, reader, spreadsheet, whiteboard, word processor
+- audio, clock, mail, maps and messages have **all-or-nothing** schema groups
 - No finance schema
 
 ---
