@@ -19,52 +19,16 @@ The building blocks behind every intent
 
 # App Intents Core Types
 
-- `AppSchema`: system-defined schemas, grouped by domain
 - `AppIntent`: an action
 - `@Parameter`: an input
+- `IntentResult`: the outcome
+- Errors: when `perform()` fails
+- Missing values: asking the user
 - `AppEntity`: your content
 - `EntityQuery`: finding entities
 - `AppEnum`: fixed choices
-- `IntentResult`: the outcome
+- `AppSchema`: tells the system what your intents do
 - `AppShortcutsProvider`: turns intents into App Shortcuts
-
----
-
-# AppSchema
-
-Apple's fixed shapes, applied through macros
-
-```swift
-@AppIntent(schema: .calendar.createEvent)
-struct CreateEventIntent { … }
-
-@AppEntity(schema: .calendar.event)
-struct EventEntity { … }
-
-@AppEnum(schema: .calendar.eventStatus)
-enum EventStatus: String { … }
-```
-
-- A layer on top of intents, entities and enums
-- Checked at build time
-
----
-
-# AppSchema Examples
-
-Declare well-known actions and content with system-defined schemas
-
-```swift
-@AppIntent(schema: .photos.openAsset)
-struct OpenPhotoIntent { … }
-
-@AppEntity(schema: .photos.asset)
-struct PhotoEntity { … }
-```
-
-- Domains group schemas by kind of app: `.mail`, `.photos`, `.reminders`, …
-- Primary domains reach Siri AI
-- Shortcuts-specific domains are not discoverable by Siri AI
 
 ---
 
@@ -89,6 +53,39 @@ struct AddToListIntent: AppIntent {
 
 ---
 
+# @Parameter
+
+```swift
+@Parameter(title: "Due Date") var dueDate: Date?
+@Parameter(title: "Priority", default: .normal) var priority: Priority
+```
+
+- Basic types, `AppEnum` or `AppEntity`
+- `title` labels the parameter in Shortcuts
+- Values come from:
+  - Siri, from what the user says
+  - The Shortcuts editor
+  - The previous step in a shortcut
+  - Your code, e.g. a widget button that creates the intent
+  - The `default:` value
+  - The system asking the user
+
+---
+
+# IntentResult
+
+```swift
+func perform() async throws -> some ReturnsValue<ItemEntity> & ProvidesDialog {
+    try await list.add(item)
+    return .result(value: item, dialog: "Added \(item.name)")
+}
+```
+
+- Built with `.result(…)`
+- A result can carry a value, a spoken dialog and a snippet view
+
+---
+
 # Errors
 
 ```swift
@@ -103,8 +100,9 @@ func perform() async throws -> some IntentResult {
 }
 ```
 
-- Your message is shown; a plain `Error` becomes a generic failure
-- Common failures: throw a prebuilt `AppIntentError`
+- Siri and Shortcuts show the error's `localizedStringResource`
+- A plain `Error` shows a generic failure
+- For missing permissions or sign-in, throw a prebuilt `AppIntentError`
 - With `needsValueError` you can stop and ask the user for a missing value
 
 ---
@@ -112,6 +110,9 @@ func perform() async throws -> some IntentResult {
 # Missing Values
 
 ```swift
+@Parameter(title: "Item")
+var item: ItemEntity?
+
 func perform() async throws -> some IntentResult {
     guard let item else {
         throw $item.needsValueError("Which item?")
@@ -122,7 +123,7 @@ func perform() async throws -> some IntentResult {
 ```
 
 - The system asks, then calls `perform()` again from the top
-- Nothing is undone: ask first, do irreversible work last
+- Code before the throw runs again: ask first, act last
 - `requestValue` asks and returns the value, without a restart
 
 ---
@@ -139,22 +140,6 @@ func perform() async throws -> some IntentResult {
 
 - The system asks, `perform()` waits for the answer
 - Returns the value and carries on, nothing runs twice
-
----
-
-# @Parameter
-
-```swift
-@Parameter(title: "Due Date")
-var dueDate: Date?
-
-@Parameter(title: "Priority", default: .normal)
-var priority: Priority
-```
-
-- Basic types, `AppEnum` or `AppEntity`
-- Missing values: the system asks or suggests
-- `title` labels the parameter in Shortcuts
 
 ---
 
@@ -176,6 +161,9 @@ struct ItemEntity: AppEntity {
 }
 ```
 
+- Your app's content, as the system sees it
+- `id` must stay the same across launches
+
 ---
 
 # EntityQuery
@@ -188,9 +176,11 @@ struct ItemQuery: EntityQuery {
 }
 ```
 
-- `EntityStringQuery`: text search
-- `EntityPropertyQuery`: "find X where…"
-- `EnumerableEntityQuery`: small, fixed sets
+- The system looks up entities by ID, or asks for suggestions
+- For more ways to search:
+  - `EntityStringQuery`: text search
+  - `EntityPropertyQuery`: "find X where…"
+  - `EnumerableEntityQuery`: small, fixed sets
 
 ---
 
@@ -207,21 +197,45 @@ enum Priority: String, AppEnum {
 }
 ```
 
-Raw values are stored, never rename or remove cases
+Saved shortcuts store raw values: never rename or remove cases
 
 ---
 
-# IntentResult
+# AppSchema
+
+Apple-defined templates for common actions and content
 
 ```swift
-func perform() async throws -> some ReturnsValue<ItemEntity> & ProvidesDialog {
-    let item = try await store.add(name)
-    return .result(value: item, dialog: "Added \(name)")
-}
+@AppIntent(schema: .calendar.createEvent)
+struct CreateEventIntent { … }
+
+@AppEntity(schema: .calendar.event)
+struct EventEntity { … }
+
+@AppEnum(schema: .calendar.eventStatus)
+enum EventStatus: String { … }
 ```
 
-- Built with `.result(…)`
-- A value, a spoken dialog, a snippet view
+- Applied to your intents, entities and enums
+- Xcode checks that your type has what the schema requires
+
+---
+
+# AppSchema Examples
+
+Declare well-known actions and content with system-defined schemas
+
+```swift
+@AppIntent(schema: .photos.openAsset)
+struct OpenPhotoIntent { … }
+
+@AppEntity(schema: .photos.asset)
+struct PhotoEntity { … }
+```
+
+- Domains group schemas by kind of app: `.mail`, `.photos`, `.reminders`, …
+- Primary domains work with Siri AI
+- Shortcuts-specific domains are not discoverable by Siri AI
 
 ---
 
@@ -240,7 +254,7 @@ struct ShortcutsProvider: AppShortcutsProvider {
 }
 ```
 
-Works as soon as the app is installed
+Available in Siri, Spotlight and Shortcuts as soon as the app is installed
 
 ---
 
