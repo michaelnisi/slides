@@ -17,7 +17,7 @@ Teaching Siri AI how your intents fit together
 
 ---
 
-# App Skills
+# What We'll Cover
 
 - Tools and skills
 - Skills bundle

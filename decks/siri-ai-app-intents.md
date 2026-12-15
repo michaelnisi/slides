@@ -20,7 +20,7 @@ December 2026
 
 ---
 
-# Getting Ready for Siri AI
+# What we'll cover
 
 1. Where we are
 2. Two ways in: schemas and tool intents

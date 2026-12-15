@@ -17,7 +17,7 @@ Based on WWDC26 session 343
 
 ---
 
-# Beyond the Basics: App Intents for Siri
+# What we'll cover
 
 1. Responses
 2. Donations

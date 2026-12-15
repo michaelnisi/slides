@@ -15,7 +15,7 @@ for building UI
 
 ---
 
-# Preview Driven Development
+# What We'll Cover
 
 1. SwiftUI View
 2. PreviewProvider

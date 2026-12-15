@@ -17,7 +17,7 @@ The building blocks behind every intent
 
 ---
 
-# App Intents Core Types
+# What We'll Cover
 
 - `AppIntent`: an action
 - `@Parameter`: an input
