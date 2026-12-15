@@ -106,6 +106,7 @@ to list tool once per item. Don't add an item that's already on the list.
 
 - Siri AI Developer Preview: OS 27.3 or later, on Apple Intelligence devices
 - Not available in App Store or external TestFlight builds
+- Any tool intent makes your App Shortcuts unavailable to Siri, but not to Spotlight
 - Xcode validates skills at build time
 - A bundle with errors, or missing from the target: Siri gets no skills
 - Skill names must be unique across the app, its extensions and frameworks
@@ -115,6 +116,7 @@ to list tool once per item. Don't add an item that's already on the list.
 # Sources
 
 - [Orchestrating complex actions with app skills](https://developer.apple.com/documentation/appintents/orchestrating-complex-actions-with-app-skills)
+- [Bringing custom actions and content to Siri](https://developer.apple.com/documentation/appintents/bringing-custom-actions-and-content-to-siri)
 - [Siri AI Developer Preview](https://developer.apple.com/documentation/appintents/siri-ai-developer-preview)
 - [Siri Evaluations](https://developer.apple.com/documentation/sirievaluations)
 - [Agent Skills specification](https://agentskills.io/specification)
