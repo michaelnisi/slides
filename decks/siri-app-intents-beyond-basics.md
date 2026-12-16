@@ -17,13 +17,14 @@ Based on WWDC26 session 343
 
 ---
 
-# What we'll cover
+# What We'll Cover
 
 1. Responses
 2. Donations
 3. Finding content
 4. Confirmations
-5. System integrations
+5. Onscreen awareness
+6. System integrations
 
 ---
 
@@ -203,6 +204,83 @@ struct EventEntity: OwnershipProvidingEntity {
 
 <!-- _class: lead -->
 
+# Onscreen awareness
+
+Telling Siri what's on screen
+
+---
+
+# One item fills the screen
+
+```swift
+VStack {
+    // Player UI
+}
+.userActivity("cosmotunes.nowPlaying", isActive: playback.currentTrack) { activity in
+    activity.title = playback.currentTrack?.title
+    activity.appEntityIdentifier = EntityIdentifier(
+        for: SongEntity.self,
+        identifier: playback.currentTrack.id
+    )
+}
+```
+
+`NSUserActivity` on the view that shows the primary content
+
+---
+
+# One item among many
+
+```swift
+header
+    .appEntityIdentifier(
+        EntityIdentifier(for: AlbumEntity.self, identifier: session.id.uuidString)
+    )
+```
+
+- Annotate each view that represents an entity
+- The album header and its tracks can all be on screen at once
+
+---
+
+# Lists and collections
+
+```swift
+List {
+    ForEach(playlist.tracks) { track in
+        PlaylistTrackRow(track: track)
+    }
+}
+.appEntityIdentifier(forSelectionType: GeneratedTrack.ID.self) { trackID in
+    EntityIdentifier(for: SongEntity.self, identifier: trackID)
+}
+```
+
+- One annotation for the whole list, resolved lazily
+- Still works for selected rows scrolled off screen
+
+---
+
+# Cheap display representations
+
+```swift
+extension PlaylistQuery {
+    func displayRepresentations(
+        for identifiers: [PlaylistEntity.ID],
+        requestedComponents: DisplayRepresentation.Components = .text
+    ) async throws -> [PlaylistEntity.ID: DisplayRepresentation] {
+        // Fetch only what's requested, usually just text
+    }
+}
+```
+
+- Siri often needs only text to understand what's on screen
+- Custom canvas views and UIKit and AppKit are supported too
+
+---
+
+<!-- _class: lead -->
+
 # System integrations
 
 Attach entities to what you already create
@@ -220,6 +298,8 @@ content.appEntityIdentifiers = [
     EntityIdentifier(for: MessageEntity.self, identifier: message.id)
 ]
 ```
+
+Siri can act on the message when it reads it out, e.g. reply on AirPods
 
 ---
 
