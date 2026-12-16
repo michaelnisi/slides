@@ -31,7 +31,7 @@ December 2026
 
 ---
 
-# Where we are
+# Siri AI: where we are
 
 - **June 8, WWDC26**: Siri AI announced: personal context, onscreen awareness, actions across apps
 - **November 3**: Developer Preview with the iOS 27.3 betas: *any* App Intent, *any* indexed entity
@@ -40,7 +40,7 @@ December 2026
 
 ---
 
-# Requirements
+# Siri AI requirements
 
 - iOS, iPadOS, macOS or visionOS **27.3** or later
 - Apple Intelligence device, set to a supported language
@@ -51,7 +51,7 @@ December 2026
 
 <!-- _class: lead -->
 
-# Two ways in
+# Two ways into Siri AI
 
 **App schemas**: shipping today 
 **Tool intents**: Developer Preview
@@ -79,9 +79,9 @@ struct CreateEventIntent {
 
 ---
 
-# Schema domains
+# App schema domains
 
-- **Reach Siri**: audio, calendar *(new in 27)*, camera, clock, mail, maps, messages, notes, phone, photos, reminders, system, video
+- **Reach Siri AI**: audio, calendar *(new in 27)*, camera, clock, mail, maps, messages, notes, phone, photos, reminders, system, video
 - **Shortcuts only**: books, browser, files, journal, presentation, reader, spreadsheet, whiteboard, word processor
 - audio, clock, mail, maps and messages have **all-or-nothing** schema groups
 - No finance schema
@@ -104,14 +104,16 @@ struct CreateEntryIntent {
 }
 ```
 
+`.tool` works on its own or alongside a schema
+
 ---
 
-# The catch
+# The catch with tool intents
 
-- Only in **Xcode development builds** and **internal TestFlight**
-- App Store and external TestFlight builds ignore it, schemas only
+- `.tool` works only in **Xcode development builds** and **internal TestFlight**
+- App Store and external TestFlight builds ignore `.tool`, only schemas reach Siri
 - Any tool intent makes your **App Shortcuts unavailable to Siri**
-- Spotlight and the Action button still use them
+- Spotlight and the Action button still use App Shortcuts
 
 ---
 
@@ -119,25 +121,25 @@ struct CreateEntryIntent {
 
 # Content
 
-Siri can only use what it can find
+Siri can only use the entities it can find
 
 ---
 
-# Spotlight
+# Indexing entities in Spotlight
 
 - Conform entities to `IndexedEntity`
 - Map properties with `indexingKey:` on `@Property`, `@ComputedProperty`, `@DeferredProperty`
-- Index into a **named** index, the default one is for prototyping
+- Index into a **named** index, the default index is for prototyping
 
 ```swift
 try await CSSearchableIndex(name: "events").indexAppEntities(events)
 ```
 
-- `IndexedEntityQuery` (iOS 27): the system asks you to reindex
+- `IndexedEntityQuery` (iOS 27): the system can ask your app to reindex
 
 ---
 
-# Entities
+# Entities Siri can use
 
 - An `OpenIntent` for every entity type
 - `id` must be stable across launches and devices
@@ -150,11 +152,13 @@ try await CSSearchableIndex(name: "events").indexAppEntities(events)
 
 # Context
 
-"Add **this** to my list"
+What's on screen and what people do, so "add **this** to my list" works
 
 ---
 
 # Onscreen entities
+
+Tell Siri which entity is on screen
 
 ```swift
 .userActivity("com.example.cometcal.viewEvent") { activity in
@@ -166,11 +170,13 @@ try await CSSearchableIndex(name: "events").indexAppEntities(events)
 ```
 
 - `NSUserActivity` (iOS 18.2), SwiftUI `.appEntityIdentifier` (iOS 18.4)
-- Lists: annotate each row, so "the second one" works
+- In lists, annotate each row, so "the second one" works
 
 ---
 
-# Habits and media
+# Habits and media context
+
+Context from what people do, not what's on screen
 
 - **Donate** an intent whenever the person does the action in your app
 - `RelevantEntities` (iOS 27) is **media only**: now playing, workouts
@@ -181,11 +187,13 @@ try await CSSearchableIndex(name: "events").indexAppEntities(events)
 
 # Skills
 
-Teaching Siri flows with several steps
+Teaching Siri flows that take several tool intents
 
 ---
 
 # Skills bundle
+
+Where an app's skills live: Markdown, no code
 
 ```
 Skills.skillsbundle/
@@ -195,12 +203,14 @@ Skills.skillsbundle/
 ```
 
 - File › New › File from Template › **Skills Bundle**
-- One bundle per target
+- One skills bundle per target
 - Based on the [agentskills.io](https://agentskills.io/specification) format, a subset
 
 ---
 
 # SKILL.md
+
+One file per skill
 
 ```markdown
 ---
@@ -213,7 +223,7 @@ Find the order first, then ask about changes before placing it.
 
 - `description`: one line, ≤ 1024 characters, decides if the skill applies
 - Body: ≤ 10,000 characters, read only after a match
-- Guidance, **not** a script: Siri doesn't run the tools in order
+- Guidance, **not** a script: Siri doesn't run the tool intents in order
 
 ---
 
@@ -235,7 +245,7 @@ var quantity: Int
 
 ---
 
-# Testing
+# Testing for Siri AI
 
 - **AppIntentsTesting** (iOS 27): runs intents against the installed app
 - **Siri Evaluations** (27.3): scripted multi-turn conversations
@@ -243,11 +253,11 @@ var quantity: Int
   - Xcode reports what Siri said and did per turn
   - Answers vary, so run each set more than once
 - **Siri Integration Advisor** in Xcode
-- Skills: test on device, not in the Simulator
+- Skills: test on a device, not in the Simulator
 
 ---
 
-# Also new in 26 and 27
+# Also new in App Intents 26 and 27
 
 - `supportedModes` replaces `openAppWhenRun`
 - `requestChoice`: pick from a few options mid-action
@@ -257,12 +267,12 @@ var quantity: Int
 
 ---
 
-# Checklist
+# Siri AI checklist
 
 1. Map 3–5 core actions onto schema domains
 2. `IndexedEntity` with stable IDs, `OpenIntent`, good descriptions
 3. Annotate onscreen entities, donate repeated actions
-4. `.tool` for the rest, weigh losing App Shortcuts in Siri
+4. `.tool` for actions no schema covers, weigh losing App Shortcuts in Siri
 5. A skill or two for flows with several steps
 6. Siri Evaluations on a 27.3 device before spring
 

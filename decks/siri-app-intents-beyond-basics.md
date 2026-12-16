@@ -38,6 +38,8 @@ What Siri says and shows
 
 # Full and supporting dialog
 
+Two versions of what Siri says when an intent finishes
+
 ```swift
 func perform() async throws -> some IntentResult & ProvidesDialog {
     return .result(
@@ -56,6 +58,8 @@ func perform() async throws -> some IntentResult & ProvidesDialog {
 
 # Asking back
 
+Siri asks a follow-up question mid-action
+
 ```swift
 label = try await $label.requestValue(
     """
@@ -65,12 +69,14 @@ label = try await $label.requestValue(
 )
 ```
 
-- Ask for a missing value in the middle of `perform()`
+- `requestValue` asks for a missing value in the middle of `perform()`
 - Use it sparingly, every question adds friction
 
 ---
 
 # Visuals
+
+An entity's `displayRepresentation`: how it looks in Siri
 
 ```swift
 var displayRepresentation: DisplayRepresentation {
@@ -97,15 +103,15 @@ Teaching Siri what people do in your app
 
 # Donate UI interactions
 
-- Siri already learns from actions run through Siri and Shortcuts
-- It can't see what people do in your app's UI, so donate those
+- Siri already learns from intents run through Siri and Shortcuts
+- It can't see what people do in your app's UI, so donate those actions
 - Each donation is a hint that someone took that action
 - Donations should reflect real behavior
 - An app that donates too much may be ignored
 
 ---
 
-# Donating
+# Donating an intent
 
 ```swift
 let intent = SendMessageIntent()
@@ -118,7 +124,7 @@ try await IntentDonationManager.shared.donate(
 )
 ```
 
-Donate the intent with its parameters **and** its result
+Donate the intent with its parameters **and** its result, when the action happens in your UI
 
 ---
 
@@ -126,9 +132,11 @@ Donate the intent with its parameters **and** its result
 
 # Finding content
 
+Helping Siri find your app's entities
+
 ---
 
-# Index or query?
+# Index or query your entities?
 
 - **`IndexedEntity`**: stable content stored on the device
 - **`IntentValueQuery`**: large, on a server, or changing often
@@ -137,11 +145,13 @@ Donate the intent with its parameters **and** its result
 try await CSSearchableIndex(name: indexName).indexAppEntities([entity])
 ```
 
-Keep the index current as items are added, changed and deleted
+Keep the Spotlight index current as items are added, changed and deleted
 
 ---
 
 # IntentValueQuery
+
+Siri asks your app to search when it needs results
 
 ```swift
 struct AudioIntentValueQuery: IntentValueQuery {
@@ -163,6 +173,8 @@ struct AudioIntentValueQuery: IntentValueQuery {
 
 # In-app search
 
+The `searchInApp` schema opens Siri's search in your app
+
 ```swift
 @AppIntent(schema: .system.searchInApp)
 struct SearchAudioLibraryIntent {
@@ -176,7 +188,7 @@ struct SearchAudioLibraryIntent {
 }
 ```
 
-Siri reopens its search in your app's own search screen
+Siri hands its query to your app's own search screen
 
 ---
 
@@ -184,9 +196,13 @@ Siri reopens its search in your app's own search screen
 
 # Confirmations
 
+When Siri asks before acting
+
 ---
 
 # Entity ownership
+
+Tell Siri whether changing an entity affects other people
 
 ```swift
 @AppEntity(schema: .calendar.event)
@@ -197,8 +213,8 @@ struct EventEntity: OwnershipProvidingEntity {
 }
 ```
 
-- Siri treats entities as private and may not ask before changing them
-- `.shared` or `.public`: Siri asks first
+- By default Siri treats entities as private and may not ask before changing them
+- `.shared` or `.public`: Siri asks for confirmation first
 
 ---
 
@@ -210,7 +226,7 @@ Telling Siri what's on screen
 
 ---
 
-# One item fills the screen
+# Onscreen: one item fills the screen
 
 ```swift
 VStack {
@@ -225,11 +241,11 @@ VStack {
 }
 ```
 
-`NSUserActivity` on the view that shows the primary content
+An `NSUserActivity` on the view that shows the primary content tells Siri what's on screen
 
 ---
 
-# One item among many
+# Onscreen: one item among many
 
 ```swift
 header
@@ -238,12 +254,12 @@ header
     )
 ```
 
-- Annotate each view that represents an entity
+- Annotate each view that represents an entity with `.appEntityIdentifier`
 - The album header and its tracks can all be on screen at once
 
 ---
 
-# Lists and collections
+# Onscreen: lists and collections
 
 ```swift
 List {
@@ -256,12 +272,12 @@ List {
 }
 ```
 
-- One annotation for the whole list, resolved lazily
+- One annotation for the whole list, resolved lazily per row
 - Still works for selected rows scrolled off screen
 
 ---
 
-# Cheap display representations
+# Onscreen: cheap display representations
 
 ```swift
 extension PlaylistQuery {
@@ -275,7 +291,7 @@ extension PlaylistQuery {
 ```
 
 - Siri often needs only text to understand what's on screen
-- Custom canvas views and UIKit and AppKit are supported too
+- Onscreen annotations also work in custom canvas views, UIKit and AppKit
 
 ---
 
@@ -287,7 +303,7 @@ Attach entities to what you already create
 
 ---
 
-# Notifications
+# Entities in notifications
 
 ```swift
 let content = UNMutableNotificationContent()
@@ -303,7 +319,7 @@ Siri can act on the message when it reads it out, e.g. reply on AirPods
 
 ---
 
-# Now Playing
+# Entities in Now Playing
 
 ```swift
 var content = MusicContent(id: track.id.uuidString, songTitle: track.title)
@@ -314,11 +330,11 @@ content.appEntityIdentifiers = [
 ]
 ```
 
-Most specific first
+List entity identifiers most specific first: song, artist, playlist
 
 ---
 
-# Alarms
+# Entities in alarms
 
 ```swift
 AlarmManager.AlarmConfiguration<CosmoTunesAlarmMetadata>.alarm(
@@ -331,7 +347,7 @@ AlarmManager.AlarmConfiguration<CosmoTunesAlarmMetadata>.alarm(
 )
 ```
 
-No `TransientAppEntity`: these need persistent identifiers
+Notifications, Now Playing and alarms need persistent entities, not `TransientAppEntity`
 
 ---
 
