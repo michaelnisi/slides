@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "build": "rm -rf dist && marp --input-dir decks --output dist && node scripts/index.mjs",
-    "dev": "marp --server decks"
+    "dev": "marp --server decks",
+    "readme": "node scripts/readme.mjs"
   },
   "keywords": [],
   "author": "",
