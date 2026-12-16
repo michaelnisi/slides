@@ -1,20 +1,8 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { listDecks } from "./decks.mjs";
 
-const decksDirectory = "decks";
 const outputDirectory = "dist";
-
-function readTitle(markdown, fallback) {
-  const frontMatter = markdown.match(/^---\n([\s\S]*?)\n---/);
-  if (!frontMatter) {
-    return fallback;
-  }
-  const titleLine = frontMatter[1].match(/^title:\s*(.+)$/m);
-  if (!titleLine) {
-    return fallback;
-  }
-  return titleLine[1].trim().replace(/^["']|["']$/g, "");
-}
 
 function escapeHTML(text) {
   return text
@@ -24,14 +12,7 @@ function escapeHTML(text) {
     .replaceAll('"', "&quot;");
 }
 
-const decks = readdirSync(decksDirectory)
-  .filter((file) => file.endsWith(".md"))
-  .sort()
-  .map((file) => {
-    const name = basename(file, ".md");
-    const markdown = readFileSync(join(decksDirectory, file), "utf8");
-    return { href: `${name}.html`, title: readTitle(markdown, name) };
-  });
+const decks = listDecks();
 
 const items = decks
   .map((deck) => `      <li><a href="${escapeHTML(deck.href)}">${escapeHTML(deck.title)}</a></li>`)
