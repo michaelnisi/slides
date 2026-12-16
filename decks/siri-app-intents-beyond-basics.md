@@ -89,7 +89,24 @@ var displayRepresentation: DisplayRepresentation {
 ```
 
 - Used in answers, disambiguation, Spotlight and Shortcuts
-- `ShowsSnippetView` adds a custom view for a single action
+- Siri shows it by default when an intent returns no custom view
+
+---
+
+# Custom snippet views
+
+Add `ShowsSnippetView` to an intent's result type to return a SwiftUI view
+
+```swift
+func perform() async throws
+    -> some IntentResult & ProvidesDialog & ShowsSnippetView {
+    let view = PlaylistSnippetView(playlist: playlist)
+    return .result(dialog: dialog, view: view)
+}
+```
+
+- Siri AI may not show the view, so the dialog must work alone
+- For interactive snippets, use `SnippetIntent` instead
 
 ---
 
