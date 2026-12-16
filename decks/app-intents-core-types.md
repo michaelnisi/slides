@@ -34,6 +34,8 @@ The building blocks behind every intent
 
 # AppIntent
 
+An action your app offers to the system
+
 ```swift
 struct AddToListIntent: AppIntent {
     static let title: LocalizedStringResource = "Add to List"
@@ -48,31 +50,32 @@ struct AddToListIntent: AppIntent {
 }
 ```
 
-- Your functionality goes in `perform()`, which the system calls
+- The action's code goes in `perform()`, which the system calls
 - Run by Siri, Shortcuts, Spotlight, widgets and the Action button
 
 ---
 
 # @Parameter
 
+An input to an intent, declared as a property
+
 ```swift
 @Parameter(title: "Due Date") var dueDate: Date?
 @Parameter(title: "Priority", default: .normal) var priority: Priority
 ```
 
-- Basic types, `AppEnum` or `AppEntity`
+- Types: basic Swift types, `AppEnum` or `AppEntity`
 - `title` labels the parameter in Shortcuts
-- Values come from:
-  - Siri, from what the user says
-  - The Shortcuts editor
-  - The previous step in a shortcut
+- A parameter's value comes from:
+  - Siri, the Shortcuts editor or a previous shortcut step
   - Your code, e.g. a widget button that creates the intent
-  - The `default:` value
-  - The system asking the user
+  - The `default:` value, or the system asking the user
 
 ---
 
 # IntentResult
+
+What an intent's `perform()` returns when it's done
 
 ```swift
 func perform() async throws -> some ReturnsValue<ItemEntity> & ProvidesDialog {
@@ -81,12 +84,13 @@ func perform() async throws -> some ReturnsValue<ItemEntity> & ProvidesDialog {
 }
 ```
 
-- Built with `.result(…)`
-- A result can carry a value, a spoken dialog and a snippet view
+- Built with `.result(…)`, which can carry a value, a spoken dialog and a snippet view
 
 ---
 
 # Errors
+
+Telling the user why an intent failed
 
 ```swift
 enum ListError: Error, CustomLocalizedStringResourceConvertible {
@@ -100,14 +104,15 @@ func perform() async throws -> some IntentResult {
 }
 ```
 
-- Siri and Shortcuts show the error's `localizedStringResource`
+- Siri and Shortcuts show a thrown error's `localizedStringResource`
 - A plain `Error` shows a generic failure
 - For missing permissions or sign-in, throw a prebuilt `AppIntentError`
-- With `needsValueError` you can stop and ask the user for a missing value
 
 ---
 
 # Missing Values
+
+Asking the user for a parameter the intent needs
 
 ```swift
 @Parameter(title: "Item")
@@ -122,13 +127,15 @@ func perform() async throws -> some IntentResult {
 }
 ```
 
-- The system asks, then calls `perform()` again from the top
+- After `needsValueError`, the system asks, then reruns `perform()` from the top
 - Code before the throw runs again: ask first, act last
-- `requestValue` asks and returns the value, without a restart
+- `requestValue` asks and returns the value, without a rerun
 
 ---
 
 # requestValue
+
+Asking for a missing parameter value without restarting `perform()`
 
 ```swift
 func perform() async throws -> some IntentResult {
@@ -138,8 +145,8 @@ func perform() async throws -> some IntentResult {
 }
 ```
 
-- The system asks, `perform()` waits for the answer
-- Returns the value and carries on, nothing runs twice
+- The system asks the user, `perform()` waits for the answer
+- Unlike `needsValueError`, nothing runs twice
 
 ---
 
@@ -168,6 +175,8 @@ struct ItemEntity: AppEntity {
 
 # EntityQuery
 
+How the system finds your app's entities
+
 ```swift
 struct ItemQuery: EntityQuery {
     func entities(for identifiers: [UUID]) async throws -> [ItemEntity] { … }
@@ -177,7 +186,7 @@ struct ItemQuery: EntityQuery {
 ```
 
 - The system looks up entities by ID, or asks for suggestions
-- For more ways to search:
+- Other query protocols add ways to search:
   - `EntityStringQuery`: text search
   - `EntityPropertyQuery`: "find X where…"
   - `EnumerableEntityQuery`: small, fixed sets
@@ -185,6 +194,8 @@ struct ItemQuery: EntityQuery {
 ---
 
 # AppEnum
+
+A fixed set of choices, usable as a parameter type
 
 ```swift
 enum Priority: String, AppEnum {
@@ -197,7 +208,7 @@ enum Priority: String, AppEnum {
 }
 ```
 
-Saved shortcuts store raw values: never rename or remove cases
+Saved shortcuts store raw values: never rename or remove an `AppEnum`'s cases
 
 ---
 
@@ -216,7 +227,7 @@ struct EventEntity { … }
 enum EventStatus: String { … }
 ```
 
-- Applied to your intents, entities and enums
+- The macros apply a schema to your intents, entities and enums
 - Xcode checks that your type has what the schema requires
 
 ---
@@ -234,12 +245,14 @@ struct PhotoEntity { … }
 ```
 
 - Domains group schemas by kind of app: `.mail`, `.photos`, `.reminders`, …
-- Primary domains work with Siri AI
-- Shortcuts-specific domains are not discoverable by Siri AI
+- Primary schema domains work with Siri AI
+- Shortcuts-specific schema domains are not discoverable by Siri AI
 
 ---
 
 # AppShortcutsProvider
+
+Turns intents into App Shortcuts that need no setup
 
 ```swift
 struct ShortcutsProvider: AppShortcutsProvider {
@@ -254,7 +267,7 @@ struct ShortcutsProvider: AppShortcutsProvider {
 }
 ```
 
-Available in Siri, Spotlight and Shortcuts as soon as the app is installed
+App Shortcuts appear in Siri, Spotlight and Shortcuts as soon as the app is installed
 
 ---
 
